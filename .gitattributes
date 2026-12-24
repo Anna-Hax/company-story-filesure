@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Keep chat exports exactly as saved
+ai-chats/** -text
