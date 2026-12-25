@@ -18,6 +18,14 @@ export interface Filing {
   /** Position in the file, starting at 1. Filing ids can repeat, this cannot. */
   key: number
   raw: Record<string, unknown>
+  /** The filed values under tidy field names, so "Financial Year" is financial_year */
+  fields: Record<string, unknown>
+  /** How each field is written on the page */
+  written: Record<string, string>
+  /** Values the file wrote in another way. The meaning is the same. */
+  changes: { field: string; from: string; to: string }[]
+  /** Fields that hold something, but not something we can read in one way only */
+  unread: string[]
   id: string
   form: string
   kind: Kind

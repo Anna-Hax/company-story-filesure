@@ -1,5 +1,7 @@
-import { count, dateLabel, fyLabel, list, money, per100, result, rupees2 } from './format'
-import { RUPEES, readDate, readFiling, yearOf } from './read'
+import { cleanText, readDate } from './clean'
+import { amountText } from './events'
+import { count, dateLabel, fyLabel, list, money, per100, result, rupees2, times } from './format'
+import { RUPEES, quote, readFilings, yearOf } from './read'
 import type { Figures, Filing, Finding, Issue, Question, Status, Story, Unit, Year } from './types'
 
 /** Sales this many times away from the year beside it are marked as unclear. */
@@ -9,36 +11,44 @@ const NEAR = 5
 
 const UNIT_NAMES: Unit[] = ['rupees', 'lakhs', 'crores']
 const apart = (a: number, b: number) => Math.max(a, b) / Math.min(a, b)
-const times = (n: number) => `${n.toLocaleString('en-IN', { maximumFractionDigits: n < 10 ? 1 : 0 })} times`
 
-const asFiled = (f: Filing) => `sales ${String(f.raw.revenue)}, profit ${String(f.raw.profit)}, unit ${String(f.raw.unit ?? 'not given')}`
+const asFiled = (f: Filing) => `sales ${quote(f.fields.revenue)}, profit ${quote(f.fields.profit)}, unit ${quote(f.fields.unit)}`
+/** 8.91 lakhs, with the number exactly as the file has it */
+const filedSales = (f: Filing) => {
+  const text = quote(f.fields.revenue)
+  return /[a-z]$/i.test(text) ? text : `${text} ${f.unit}`
+}
 const figuresOf = (f: Filing): Figures | null =>
   f.revenue === null || f.profit === null ? null : { revenue: f.revenue, profit: f.profit }
 
 function sameContent(a: Filing, b: Filing) {
   const plain = (f: Filing) => {
-    const entries = Object.entries({ ...f.raw, filed: f.filed ?? f.raw.filed })
+    // Compared after cleaning, so "214.7" and 214.7 are the same. The unit is already inside the money.
+    const facts = { revenue: f.revenue, profit: f.profit, filed: f.filed, financial_year: f.fy }
+    const entries = Object.entries(f.fields)
+      .filter(([k]) => k !== 'unit' || f.revenue === null || f.profit === null)
+      .map(([k, v]) => [k, facts[k as keyof typeof facts] ?? f.written[k] ?? (typeof v === 'string' ? cleanText(v) : v)] as const)
     return JSON.stringify(entries.sort(([x], [y]) => x.localeCompare(y)))
   }
   return plain(a) === plain(b)
 }
 
 export function buildStory(input: { company: string; note: string; records: unknown[] }): Story {
-  const filings = input.records.map(readFiling)
+  const filings = readFilings(input.records)
   const issues: Issue[] = []
   const mark = (list: Filing[], status: Status) => list.forEach((f) => (f.status = status))
 
   // Same filing listed twice
   const byId = new Map<string, Filing[]>()
-  for (const f of filings) byId.set(f.id, [...(byId.get(f.id) ?? []), f])
+  for (const f of filings) byId.set(f.id.toUpperCase(), [...(byId.get(f.id.toUpperCase()) ?? []), f])
   for (const [id, group] of byId) {
     if (group.length < 2) continue
     if (group.every((f) => sameContent(f, group[0]!))) {
       // Keep the copy whose date is written the standard way
-      const keep = group.find((f) => !readDate(f.raw.filed).reordered) ?? group[0]!
+      const keep = group.find((f) => !readDate(f.fields.filed).reordered && !f.changes.length) ?? group[0]!
       const extra = group.filter((f) => f !== keep)
       mark(extra, 'duplicate')
-      const dates = [...new Set(group.map((f) => String(f.raw.filed)))]
+      const dates = [...new Set(group.map((f) => quote(f.fields.filed)))]
       issues.push({
         key: `duplicate-${id}`,
         level: 'handled',
@@ -46,7 +56,9 @@ export function buildStory(input: { company: string; note: string; records: unkn
         says:
           dates.length > 1
             ? `The copies match, but the date is written in different ways: ${list(dates)}. These are the same day.`
-            : 'The copies are exactly the same.',
+            : group.some((f) => JSON.stringify(f.raw) !== JSON.stringify(group[0]!.raw))
+              ? 'The copies say the same thing, written in different ways.'
+              : 'The copies are exactly the same.',
         did: 'We counted it once.',
         filings: group.map((f) => f.key),
       })
@@ -84,9 +96,23 @@ export function buildStory(input: { company: string; note: string; records: unkn
       key: 'bad-date',
       level: 'unclear',
       title: `${count(badDates.length, 'filing')} with a date we cannot be sure of`,
-      says: `The date is written as ${list([...new Set(badDates.map((f) => (f.raw.filed == null ? 'blank' : `"${String(f.raw.filed)}"`)))].slice(0, 5))}.`,
+      says: `The date is written as ${list([...new Set(badDates.map((f) => (cleanText(f.fields.filed) || typeof f.fields.filed === 'object' && f.fields.filed ? `"${quote(f.fields.filed)}"` : 'blank')))].slice(0, 5))}.`,
       did: 'We show it as written and do not guess the day.',
       filings: badDates.map((f) => f.key),
+    })
+  }
+  // Yearly accounts are checked with their year below, so only the other numbers are listed here
+  const badNumbers = kept.flatMap((f) => f.unread.filter((k) => /_inr$|^share/.test(k)).map((k) => ({ f, k })))
+  if (badNumbers.length) {
+    const bad = [...new Set(badNumbers.map(({ f }) => f))]
+    mark(bad, 'unclear')
+    issues.push({
+      key: 'bad-number',
+      level: 'unclear',
+      title: `${count(bad.length, 'filing')} with a number we cannot read`,
+      says: badNumbers.slice(0, 5).map(({ f, k }) => `${f.id} gives "${quote(f.fields[k])}".`).join(' '),
+      did: 'We show it as written and leave it out of the calculations.',
+      filings: bad.map((f) => f.key),
     })
   }
   const yearly = (f: Filing) => f.kind === 'accounts' || f.kind === 'annualReturn'
@@ -224,7 +250,7 @@ export function buildStory(input: { company: string; note: string; records: unkn
         key: `unit-${odd.fy}`,
         level: 'unclear',
         title: other ? `${fyLabel(odd.fy)} accounts: ${f.unit} or ${other.unit}?` : `${fyLabel(odd.fy)} sales are far from the years beside it`,
-        says: `Sales are filed as ${String(f.raw.revenue)} ${f.unit}. The accounts before it show ${money(prevSales)} and the accounts after it show ${money(nextSales)}.`,
+        says: `Sales are filed as ${filedSales(f)}. The accounts before it show ${money(prevSales)} and the accounts after it show ${money(nextSales)}.`,
         did: other
           ? 'The file does not settle which unit is right. We show both readings and use neither in calculations.'
           : 'We show it as filed and leave the year out of calculations.',
@@ -245,12 +271,12 @@ export function buildStory(input: { company: string; note: string; records: unkn
   }
 
   // Loans
-  const loanText = (f: Filing) => `${f.amount === null ? 'an amount not given' : money(f.amount)} from ${f.lender || 'a lender not named'}`
+  const loanText = (f: Filing) => `${amountText(f)} from ${f.lender || 'a lender not named'}`
   const taken = kept.filter((f) => f.kind === 'loanTaken')
   const open = new Set(taken)
   const questions: Question[] = []
   for (const repaid of kept.filter((f) => f.kind === 'loanRepaid').sort(byDate)) {
-    const same = [...open].filter((t) => t.lender === repaid.lender && t.amount === repaid.amount)
+    const same = [...open].filter((t) => t.lender === repaid.lender && t.amount === repaid.amount && t.amount !== null)
     const before = same.find((t) => t.filed && repaid.filed && t.filed <= repaid.filed)
     if (before) {
       open.delete(before)
@@ -258,21 +284,25 @@ export function buildStory(input: { company: string; note: string; records: unkn
     }
     const after = same.find((t) => t.filed && repaid.filed)
     if (after) open.delete(after)
+    // Same lender, but one of the amounts is missing, so nobody can say if they belong together
+    const vague = after ? undefined : [...open].find((t) => t.lender === repaid.lender && (t.amount === null || repaid.amount === null))
     mark([repaid], 'unclear')
     const days = after ? Math.round((Date.parse(after.filed!) - Date.parse(repaid.filed!)) / 864e5) : 0
     issues.push({
       key: `loan-${repaid.key}`,
       level: 'unclear',
-      title: after ? 'A loan is marked repaid before it was registered' : 'A loan is marked repaid but never registered',
+      title: after ? 'A loan is marked repaid before it was registered' : vague ? 'A loan repayment cannot be matched to a loan' : 'A loan is marked repaid but never registered',
       says: after
         ? `Repayment of ${loanText(repaid)} is dated ${dateLabel(repaid.filed)}. A loan with the same lender and amount is dated ${dateLabel(after.filed)}, ${count(days, 'day')} later.`
-        : `Repayment of ${loanText(repaid)} is in the file. No matching loan is.`,
+        : vague
+          ? `Repayment of ${loanText(repaid)} is dated ${dateLabel(repaid.filed)}. The file also has a loan of ${loanText(vague)}. We cannot tell if they are the same loan.`
+          : `Repayment of ${loanText(repaid)} is in the file. No matching loan is.`,
       did: 'We show the dates as filed. The file does not explain them, so we do not say if the loan is open or closed.',
-      filings: after ? [repaid.key, after.key] : [repaid.key],
+      filings: [repaid, after ?? vague].flatMap((f) => (f ? [f.key] : [])),
     })
     questions.push({
       text: `What is the current status of the ${repaid.lender || 'unnamed'} loan${repaid.amount === null ? '' : ` of ${money(repaid.amount)}`}?`,
-      because: after ? 'The repayment is dated before the loan.' : 'The file has a repayment but no loan.',
+      because: after ? 'The repayment is dated before the loan.' : vague ? 'The repayment and the loan cannot be matched.' : 'The file has a repayment but no loan.',
     })
   }
   for (const loan of [...open].slice(0, 5)) {
@@ -309,7 +339,7 @@ export function buildStory(input: { company: string; note: string; records: unkn
     if (y.readings.length === 2 && y.accounts.length === 1) {
       questions.unshift({
         text: `Are the ${fyLabel(y.fy)} accounts in ${y.accounts[0]!.unit} or ${y.readings[1]!.label.split(' ').at(-1)}?`,
-        because: `Sales are filed as ${String(y.accounts[0]!.raw.revenue)} ${y.accounts[0]!.unit}, far from the years beside it.`,
+        because: `Sales are filed as ${filedSales(y.accounts[0]!)}, far from the years beside it.`,
       })
     }
   }
@@ -343,6 +373,18 @@ export function buildStory(input: { company: string; note: string; records: unkn
       says: 'The unit changes from one filing to the next.',
       did: 'We converted all of them before comparing years. The value of each figure is the same as filed.',
       filings: [],
+    })
+  }
+  const rewritten = kept.filter((f) => f.changes.length)
+  if (rewritten.length) {
+    const all = rewritten.flatMap((f) => f.changes)
+    issues.push({
+      key: 'written',
+      level: 'handled',
+      title: `${count(all.length, 'value')} ${all.length === 1 ? 'is' : 'are'} written in another way in the file`,
+      says: `${all.slice(0, 3).map((c) => `"${c.from}" is shown as ${c.to}.`).join(' ')}${all.length > 3 ? ` And ${all.length - 3} more.` : ''}`,
+      did: 'The meaning is the same. Open a filing to see both.',
+      filings: rewritten.map((f) => f.key),
     })
   }
   const dated = filings.filter((f) => f.filed)
@@ -429,7 +471,7 @@ function writeYears(years: Year[], usable: Year[], start: Filing | null) {
         continue
       }
       const filed = year.accounts.at(-1)!
-      year.heading = year.accounts.length > 1 ? 'Two or more sets of accounts, none marked final' : year.readings.length ? `Sales filed as ${String(filed.raw.revenue)} ${filed.unit}` : 'Accounts cannot be read in full'
+      year.heading = year.accounts.length > 1 ? 'Two or more sets of accounts, none marked final' : year.readings.length ? `Sales filed as ${filedSales(filed)}` : 'Accounts cannot be read in full'
       year.body.push(
         year.readings.length > 1 && year.accounts.length === 1
           ? 'The file does not settle which unit is right, so both readings are shown and this year is left out of our calculations.'
@@ -509,7 +551,7 @@ function findFacts(years: Year[], usable: Year[], kept: Filing[]) {
     const [a, b] = [prev.figures!, year.figures!]
     findings.push({
       key: `loss-${year.fy}`,
-      text: `In ${fyLabel(year.fy)}, sales ${moved(b.revenue - a.revenue)} and costs ${moved(costs(b) - costs(a))}. ${result(a.profit).replace('a p', 'P').replace('a l', 'L')} became ${result(b.profit)}.`,
+      text: `In ${fyLabel(year.fy)}, sales ${moved(b.revenue - a.revenue)} and costs ${moved(costs(b) - costs(a))}. ${result(a.profit).replace(/^a (.)|^n/, (s, c?: string) => (c ?? s).toUpperCase())} became ${result(b.profit)}.`,
       working: `Costs are sales less profit. ${fyLabel(prev.fy)}: ${money(costs(a))}. ${fyLabel(year.fy)}: ${money(costs(b))}.`,
       filings: keys(prev, year),
     })
@@ -533,7 +575,7 @@ function findFacts(years: Year[], usable: Year[], kept: Filing[]) {
     const before = held.filter((y) => y.annualReturn!.shareholders !== h2.annualReturn!.shareholders).at(-1)!
     findings.push({
       key: 'holders',
-      text: `It had ${count(before.annualReturn!.shareholders!, 'shareholder')} in ${fyLabel(before.fy)} and ${count(h2.annualReturn!.shareholders!, 'shareholder')} in ${fyLabel(h2.fy)}.${h2.fy - before.fy > 1 ? ' The years between have no annual return in this file.' : ''}`,
+      text: `It had ${count(before.annualReturn!.shareholders!, 'shareholder')} in ${fyLabel(before.fy)} and ${h2.annualReturn!.shareholders!.toLocaleString('en-IN')} in ${fyLabel(h2.fy)}.${h2.fy - before.fy > 1 ? ' The years between have no annual return in this file.' : ''}`,
       working: 'Taken from the annual returns.',
       filings: [before.annualReturn!.key, h2.annualReturn!.key],
     })
