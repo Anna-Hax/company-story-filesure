@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { cleanKey } from '../lib/clean'
 import { dateLabel } from '../lib/format'
 import type { Filing, Status, Story } from '../lib/types'
 
@@ -37,6 +38,11 @@ export function FilingDialog({ filing, onClose }: { filing: Filing | null; onClo
     if (filing) ref.current?.showModal()
   }, [filing])
   if (!filing) return null
+  /** How the page writes this value, only when that is not already how the file has it */
+  const wrote = (k: string, v: unknown) => {
+    const text = filing.written[cleanKey(k)]
+    return text && text !== show(v) ? (filing.unread.includes(cleanKey(k)) ? text : `Shown as ${text}`) : ''
+  }
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === ref.current && ref.current.close()} aria-labelledby="filing-title">
       <div className="sheet">
@@ -48,7 +54,10 @@ export function FilingDialog({ filing, onClose }: { filing: Filing | null; onClo
           {Object.entries(filing.raw).map(([k, v]) => (
             <div key={k}>
               <dt>{k.replaceAll('_', ' ')}</dt>
-              <dd>{show(v)}</dd>
+              <dd>
+                {show(v)}
+                {wrote(k, v) && <span className="wrote">{wrote(k, v)}</span>}
+              </dd>
             </div>
           ))}
         </dl>

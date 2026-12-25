@@ -4,13 +4,13 @@ import { Chart } from './components/Chart'
 import { FilingDialog, Source } from './components/Filing'
 import { OpenFile } from './components/OpenFile'
 import { Questions } from './components/Questions'
-import { RecordCheck } from './components/RecordCheck'
+import { AllFilings, Checks } from './components/Records'
 import { Text } from './components/Text'
-import { Years } from './components/Years'
 import { count, fyLabel, money, per100, rupees2 } from './lib/format'
 import { parse } from './lib/read'
 import { buildStory } from './lib/story'
 import type { Filing, Story } from './lib/types'
+import { Road } from './road/Road'
 
 function loadSample(): Story {
   const parsed = parse(sample)
@@ -42,16 +42,19 @@ export function App() {
 
   return (
     <>
-      <header className="bar">
+      <header className="bar dark">
         <span>Company story</span>
         <button className="quiet" onClick={() => setOpening(true)}>Use another file</button>
       </header>
 
       <main key={opened}>
-        <section className="hero">
+        <section className="hero dark">
+          <div>
           <h1>{story.company}</h1>
           <p className="headline"><Text>{story.headline}</Text></p>
           <p className="summary"><Text>{story.summary}</Text></p>
+          </div>
+          <div>
           {latest && (
             <>
               <dl className="figures">
@@ -71,7 +74,7 @@ export function App() {
                 )}
               </dl>
               <p className="asof">
-                For {fyLabel(latest.fy)}, the year that ended in March {latest.fy + 1}. This is the latest year we can use.
+                For {fyLabel(latest.fy)}, the year that ended in March {latest.fy + 1}. It is the latest we can use.
               </p>
             </>
           )}
@@ -79,34 +82,50 @@ export function App() {
             {count(story.filings.length, 'filing')} checked. {unclear ? `${count(unclear, 'thing')} ${unclear === 1 ? 'is' : 'are'} unclear.` : 'Nothing is unclear.'}{' '}
             <a href="#check">See what we found</a>
           </p>
+          </div>
+          {latest && (
+            <p className="how mono">
+              <span>The road is as wide as sales</span>
+              <span className="up">Profit</span>
+              <span className="down">Loss</span>
+              <span className="warn">Unclear</span>
+            </p>
+          )}
         </section>
 
-        {story.years.some((y) => y.figures || y.readings.length) && <Chart years={story.years} />}
-        <Years story={story} onOpen={setShown} />
-
-        {story.findings.length > 0 && (
-          <section>
-            <h2>What the numbers show</h2>
-            <ul className="findings">
-              {story.findings.map((f) => (
-                <li key={f.key}>
-                  <p><Text>{f.text}</Text></p>
-                  <details>
-                    <summary>Show the working</summary>
-                    <p>{f.working}</p>
-                    <Source keys={f.filings} story={story} onOpen={setShown} />
-                  </details>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {story.questions.length > 0 && <Questions story={story} />}
-        <RecordCheck story={story} onOpen={setShown} />
+        <Road
+          story={story}
+          onOpen={setShown}
+          check={(general, placed) => <Checks general={general} placed={placed} story={story} onOpen={setShown} />}
+          questions={<Questions story={story} />}
+        >
+          {(overall) => (
+            <div className="inner">
+              {story.years.some((y) => y.figures || y.readings.length) && <Chart years={story.years} />}
+              {overall.length > 0 && (
+                <ul className="findings">
+                  {overall.map((f) => (
+                    <li key={f.key}>
+                      <p><Text>{f.text}</Text></p>
+                      <details>
+                        <summary>Show the working</summary>
+                        <p>{f.working}</p>
+                        <Source keys={f.filings} story={story} onOpen={setShown} />
+                      </details>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {story.undated.length > 0 && (
+                <p className="undated">{count(story.undated.length, 'filing')} could not be placed in a year. <Source keys={story.undated.map((f) => f.key)} story={story} onOpen={setShown} /></p>
+              )}
+              <AllFilings story={story} onOpen={setShown} />
+            </div>
+          )}
+        </Road>
       </main>
 
-      <footer>
+      <footer className="dark">
         {story.note && <p>{story.note}</p>}
         <p>Files are read in your browser and are not uploaded. Dates are the days forms were filed, not the days things happened.</p>
         <p>Made for the FileSure take-home project. This is not an official FileSure page.</p>

@@ -33,8 +33,8 @@ export function Chart({ years: all }: { years: Year[] }) {
   const columns = isWide && years.length <= YEARS_SHOWN
 
   return (
-    <section>
-      <h2>Sales and profit by year</h2>
+    <div>
+      <h2>Every year, side by side</h2>
       <p className="muted lead">
         Sales and profit are drawn on separate scales. Pick a year to read about it.
       </p>
@@ -103,6 +103,6 @@ export function Chart({ years: all }: { years: Year[] }) {
       {years.some((y) => y.state === 'unclear') && (
         <p className="key"><i className="swatch" /> Dashed bars: the filing can be read in more than one way, so each reading is shown.</p>
       )}
-    </section>
+    </div>
   )
 }

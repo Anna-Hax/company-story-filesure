@@ -13,7 +13,7 @@ export function Questions({ story }: { story: Story }) {
     }
   }
   return (
-    <section>
+    <>
       <h2>What the filings leave open</h2>
       <p className="muted lead">The file does not answer these. You can put them to the company.</p>
       <ol className="questions">
@@ -25,6 +25,6 @@ export function Questions({ story }: { story: Story }) {
         ))}
       </ol>
       <button className="quiet" onClick={copy}>Copy these questions</button> <span role="status" className="muted">{state}</span>
-    </section>
+    </>
   )
 }
