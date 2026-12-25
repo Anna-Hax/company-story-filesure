@@ -19,8 +19,12 @@ const fence = (text) => {
 }
 const details = (title, text) => `<details><summary>${title}</summary>\n\n${fence(text)}\n\n</details>`
 
+// Long pasted text is folded so the typed words are easy to see. Nothing is removed.
+const foldPastes = (text) =>
+  text.replace(/<pasted_content\b[^>]*>\n?([\s\S]*?)\n?<\/pasted_content[^>]*>/g, (_, t) => details('Pasted text, click to open', t))
+
 function block(b) {
-  if (b.type === 'text') return b.text
+  if (b.type === 'text') return foldPastes(b.text)
   if (b.type === 'tool_use') return details(`Tool call: ${b.name}`, JSON.stringify(b.input, null, 2))
   if (b.type === 'tool_result') {
     const parts = Array.isArray(b.content) ? b.content : [{ type: 'text', text: String(b.content ?? '') }]
