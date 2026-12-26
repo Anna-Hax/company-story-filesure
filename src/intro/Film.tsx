@@ -1,22 +1,23 @@
 import { memo, useEffect } from 'react'
 import { Mark } from '../name'
 import { clamp, Hatch, HatchDefs, Line, move } from '../road/iso'
-import { INDUSTRIES, Industry } from './models'
+import { PLACES, Place } from './models'
 import { rise, useClock, useFrame } from './time'
 
-const START = 900
-const EACH = 1700
-const WALL = START + EACH * INDUSTRIES.length
-const TRAIL = WALL + 1800
-const END = TRAIL + 2300
+const START = 450
+const EACH = 1300
+const SHOWN = 3
+const WALL = START + EACH * SHOWN
+const TRAIL = WALL + 1300
+const END = TRAIL + 1650
 
 const full = () => 1
 /** Each tile is drawn once. The wall only repeats and moves them. */
 const Tiles = memo(function Tiles() {
   return (
-    <defs>{INDUSTRIES.map((_, which) => <g key={which} id={`tile${which}`}>
+    <defs>{PLACES.map((_, which) => <g key={which} id={`tile${which}`}>
       <path d="M-150 -105H132L150 -87V105H-150Z" fill="var(--bg)" stroke="var(--fg)" />
-      <Industry which={which} o={{ x: 0, y: 14, k: 10.5 }} grow={full} t={1} />
+      <Place which={which} o={{ x: 0, y: 14, k: 10.5 }} grow={full} t={1} />
     </g>)}</defs>
   )
 })
@@ -26,8 +27,8 @@ const Row = memo(function Row({ r, across, scale }: { r: number; across: number;
   return (
     <svg viewBox={`0 0 ${across * 320} 230`} width={across * 320 * scale} height={230 * scale} overflow="visible">
       {Array.from({ length: across }, (_, c) => (
-        <g key={c} className="tile" style={{ animationDelay: `${((r * 3 + c * 5) % 11) * 38}ms` }}>
-          <use href={`#tile${(r * 4 + c) % INDUSTRIES.length}`} x={c * 320 + 160} y={115} />
+        <g key={c} className="tile" style={{ animationDelay: `${((r * 3 + c * 5) % 11) * 24}ms` }}>
+          <use href={`#tile${(r * 4 + c) % PLACES.length}`} x={c * 320 + 160} y={115} />
         </g>
       ))}
     </svg>
@@ -58,7 +59,7 @@ function Papers({ ms, W, H }: { ms: number; W: number; H: number }) {
     return mid + off * spread * wide + Math.sin(u * 3.2 + ms / 900 + side) * 34 * Math.abs(u)
   }
   // All lines are one shape, and they grow from the edges to the middle
-  const drawn = 1.05 * move(ms, 0, 900)
+  const drawn = 1.05 * move(ms, 0, 650)
   const trails = [-1, 1].map((side) => Array.from({ length: lines }, (_, i) => `M${Array.from({ length: 22 }, (_, j) => {
     const u = 1.05 - (j / 21) * drawn
     return `${(W / 2 + side * u * W * 0.5).toFixed(1)} ${y(u, i, side).toFixed(1)}`
@@ -84,7 +85,7 @@ function Papers({ ms, W, H }: { ms: number; W: number; H: number }) {
   )
 }
 
-/** The opening film. It is about 15 seconds and can be skipped at any time. */
+/** The opening film. It is about 7 seconds and can be skipped at any time. */
 export function Film({ onEnd }: { onEnd: () => void }) {
   const ms = useClock(END, onEnd)
   const { W, H, tall } = useFrame()
@@ -98,9 +99,9 @@ export function Film({ onEnd }: { onEnd: () => void }) {
   const inside = ms >= START && ms < WALL
   const here = ms - START - which * EACH
   const look = ms < START ? 'dark' : inside ? (which % 2 ? 'dark' : 'light') : ms < TRAIL ? 'light' : 'dark'
-  const words = ms < START ? '' : inside ? INDUSTRIES[which]!.name : ms < TRAIL ? 'Every company' : 'leaves a paper trail.'
+  const words = ms < WALL ? '' : ms < TRAIL ? 'Every company' : 'leaves a paper trail.'
   const o = { x: W / 2, y: tall ? H * 0.47 : 455, k: tall ? 19 : 34 }
-  const cross = move(ms, 100, 800)
+  const cross = move(ms, 0, 420)
 
   return (
     <section className={`film ${look}`} aria-label="Opening film">
@@ -108,10 +109,10 @@ export function Film({ onEnd }: { onEnd: () => void }) {
         <HatchDefs id="film" />
         <Hatch value="film">
           <Tiles />
-          {ms < START && [1, 2, 3, 4, 5].map((r) => <circle key={r} cx={W / 2} cy={o.y} r={r * 75 * move(ms, r * 60, r * 60 + 600)} fill="none" stroke="var(--dim)" />)}
+          {ms < START && [1, 2, 3, 4, 5].map((r) => <circle key={r} cx={W / 2} cy={o.y} r={r * 75 * move(ms, r * 25, r * 25 + 380)} fill="none" stroke="var(--dim)" />)}
           {ms < START && <Line to={[[W / 2 - W * 0.5 * cross, o.y], [W / 2 + W * 0.5 * cross, o.y]]} faint />}
           {ms < START && <Line to={[[W / 2, o.y - H * 0.6 * cross], [W / 2, o.y + H * 0.6 * cross]]} faint />}
-          {inside && <Industry which={which} o={o} grow={rise(here, EACH)} t={here / 1000} />}
+          {inside && <Place which={which} o={o} grow={rise(here, EACH, 26, 200)} t={here / 1000} />}
           {ms >= TRAIL && <Papers ms={ms - TRAIL} W={W} H={H} />}
         </Hatch>
       </svg>

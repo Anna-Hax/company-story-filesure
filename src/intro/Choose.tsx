@@ -4,20 +4,20 @@ import { count } from '../lib/format'
 import type { Story } from '../lib/types'
 import { Mark, NAME } from '../name'
 import { Hatch, HatchDefs } from '../road/iso'
-import { INDUSTRIES, Industry } from './models'
+import { PLACES, Place } from './models'
 import { rise, still, useClock } from './time'
 
 const EACH = 3600
 
-/** The industries keep taking turns beside the choices */
+/** The places keep taking turns beside the choices */
 function Turn({ which, onEnd }: { which: number; onEnd: () => void }) {
   const ms = useClock(EACH, onEnd)
-  return <Industry which={which} o={{ x: 340, y: 350, k: 25 }} grow={rise(ms, EACH, 60)} t={ms / 1000} />
+  return <Place which={which} o={{ x: 340, y: 350, k: 25 }} grow={rise(ms, EACH, 60)} t={ms / 1000} />
 }
 
 export function Choose({ sample, onStory, onReplay }: { sample: Story; onStory: (s: Story) => void; onReplay: () => void }) {
   const [which, setWhich] = useState(0)
-  const next = useCallback(() => setWhich((n) => (n + 1) % INDUSTRIES.length), [])
+  const next = useCallback(() => setWhich((n) => (n + 1) % PLACES.length), [])
   return (
     <main className="choose light">
       <div className="choose-words">
@@ -42,7 +42,7 @@ export function Choose({ sample, onStory, onReplay }: { sample: Story; onStory: 
       <svg className="choose-art" viewBox="0 0 680 640" aria-hidden="true">
         <HatchDefs id="choose" />
         <Hatch value="choose">
-          {still() ? <Industry which={0} o={{ x: 340, y: 350, k: 25 }} grow={() => 1} t={1} /> : <Turn key={which} which={which} onEnd={next} />}
+          {still() ? <Place which={0} o={{ x: 340, y: 350, k: 25 }} grow={() => 1} t={1} /> : <Turn key={which} which={which} onEnd={next} />}
         </Hatch>
       </svg>
     </main>

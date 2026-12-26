@@ -2,7 +2,7 @@ import { useContext, type ReactNode } from 'react'
 import { at, Block, Hatch, Line, Plate, type Origin } from '../road/iso'
 
 /*
- * One small model for each industry in the opening film.
+ * Small models of places where companies work, for the opening film.
  * grow(i) says how far part i has come up, from 0 to 1. t is seconds, for things that keep moving.
  * Parts are drawn from the back to the front.
  */
@@ -56,7 +56,7 @@ function Carton({ o, x, y, z = 0, s, q }: { o: Origin; x: number; y: number; z?:
   )
 }
 
-function Packaging({ o, grow, t }: Life) {
+function Factory({ o, grow, t }: Life) {
   const g = grow(1)
   const wall = (x: number, z: number) => at(o, x, -1, z * g)
   return (
@@ -261,17 +261,67 @@ function Medicine({ o, grow, t }: Life) {
   )
 }
 
-export const INDUSTRIES: { name: string; Model: (life: Life) => ReactNode }[] = [
-  { name: 'Packaging', Model: Packaging },
-  { name: 'Farming', Model: Farming },
-  { name: 'Shops', Model: Shops },
-  { name: 'Transport', Model: Transport },
-  { name: 'Construction', Model: Building },
-  { name: 'Medicine', Model: Medicine },
-]
+/** One glass block of an office. Windows light up floor by floor. */
+function Glass({ o, x, y, w, dp, h, floors, g, lit }: { o: Origin; x: number; y: number; w: number; dp: number; h: number; floors: number; g: number; lit: number }) {
+  if (g <= 0) return null
+  const step = (h - 0.5) / floors
+  const front = (a: number, z: number) => at(o, x + a, y + dp, z * g)
+  const right = (b: number, z: number) => at(o, x + w, y + b, z * g)
+  return (
+    <>
+      <Block o={o} x={x} y={y} w={w} dp={dp} h={h * g} q={Math.min(1, g * 4)} />
+      {Array.from({ length: floors }, (_, i) => {
+        const [low, top] = [0.35 + i * step, 0.35 + i * step + step * 0.62]
+        const q = Math.min(1, Math.max(0, lit * floors - i))
+        return (
+          <g key={i}>
+            <Face to={[front(0.3, top), front(w - 0.3, top), front(w - 0.3, low), front(0.3, low)]} dark q={q} />
+            <Face to={[right(0.3, top), right(dp - 0.3, top), right(dp - 0.3, low), right(0.3, low)]} q={q} />
+            {[1, 2, 3].map((n) => <Line key={n} to={[right(0.3 + (n * (dp - 0.6)) / 4, top), right(0.3 + (n * (dp - 0.6)) / 4, low)]} width={1} q={q} />)}
+          </g>
+        )
+      })}
+    </>
+  )
+}
 
-/** One industry on its base */
-export function Industry({ which, ...life }: Life & { which: number }) {
-  const { Model } = INDUSTRIES[which % INDUSTRIES.length]!
+function Tree({ o, x, y, q }: { o: Origin; x: number; y: number; q: number }) {
+  if (q <= 0) return null
+  const [a, b] = at(o, x, y)
+  const s = o.k * q
+  return (
+    <g stroke="var(--fg)" strokeWidth={1.25}>
+      <path d={`M${a} ${b}V${b - s}`} />
+      <circle cx={a} cy={b - s * 1.45} r={s * 0.62} fill="var(--bg)" />
+    </g>
+  )
+}
+
+/** An office such as an IT company has */
+function Office({ o, grow }: Life) {
+  const [tall, low] = [grow(1), grow(3)]
+  return (
+    <>
+      <Glass o={o} x={-5.6} y={-5.4} w={5.4} dp={5.2} h={7} floors={7} g={tall} lit={grow(4)} />
+      <Block o={o} x={-4.6} y={-4.4} z={7 * tall} w={1.5} h={0.7 * grow(6)} q={grow(6)} />
+      <Block o={o} x={-2.3} y={-4.4} z={7 * tall} w={1.1} h={0.45 * grow(7)} q={grow(7)} />
+      <Glass o={o} x={0.4} y={-4.4} w={5.6} dp={5} h={3.8} floors={3} g={low} lit={grow(6)} />
+      <Block o={o} x={1.6} y={-3.2} z={3.8 * low} w={2.6} dp={1.6} h={0.4 * grow(7)} q={grow(7)} />
+      {/* The way in, with a small roof over it */}
+      <Block o={o} x={-4} y={-0.2} z={1.1 * grow(7)} w={2.4} dp={1.3} h={0.2} q={grow(7)} />
+      <Line to={[at(o, -7, 2.6), at(o, 7, 2.6)]} q={grow(2)} width={1.5} />
+      <Line to={[at(o, -7, 5), at(o, 7, 5)]} q={grow(3)} width={1.5} />
+      <Line to={[at(o, -7, 3.8), at(o, 7, 3.8)]} dash="16 12" q={grow(4)} />
+      {[-6.2, 1, 3.4, 5.8].map((x, i) => <Tree key={x} o={o} x={x} y={1.9} q={grow(6 + i)} />)}
+    </>
+  )
+}
+
+/** The film shows the first three. All of them appear together on its wall. None is named. */
+export const PLACES: ((life: Life) => ReactNode)[] = [Factory, Office, Shops, Farming, Transport, Building, Medicine]
+
+/** One place on its base */
+export function Place({ which, ...life }: Life & { which: number }) {
+  const Model = PLACES[which % PLACES.length]!
   return <><Plate o={life.o} size={15} cells={6} q={life.grow(0)} /><Model {...life} /></>
 }
