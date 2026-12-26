@@ -414,7 +414,7 @@ export function buildStory(input: { company: string; note: string; records: unkn
     years,
     undated: kept.filter((f) => !f.filed || (yearly(f) && f.fy === null)),
     issues: issues.sort((a, b) => Number(b.level === 'unclear') - Number(a.level === 'unclear')),
-    ...writeHeadline(years, usable, kept),
+    intro: writeIntro(years),
     latest,
     findings,
     questions: [...questions, ...asks],
@@ -424,39 +424,12 @@ export function buildStory(input: { company: string; note: string; records: unkn
   }
 }
 
-/** The sign of a profit is the same in every unit, so unclear units still count here. */
-function signOf(year: Year): number | null {
-  if (year.figures) return Math.sign(year.figures.profit)
-  const signs = new Set(year.readings.map((r) => Math.sign(r.figures.profit)))
-  return signs.size === 1 ? [...signs][0]! : null
-}
-
-function writeHeadline(years: Year[], usable: Year[], kept: Filing[]) {
-  const [first, last] = [usable[0], usable.at(-1)]
-  if (!first || !last) {
-    const dates = kept.filter((f) => f.filed).map((f) => f.filed!).sort()
-    return {
-      headline: 'This file has no accounts we can use, so there are no sales or profit to show.',
-      summary: dates.length === kept.length ? `It has ${count(kept.length, 'filing')}, dated ${dates[0] === dates.at(-1) ? dateLabel(dates[0]!) : `${dateLabel(dates[0]!)} to ${dateLabel(dates.at(-1)!)}`}.` : `It has ${count(kept.length, 'filing')}.`,
-    }
-  }
-  if (first === last) {
-    return {
-      headline: `Sales were ${money(first.figures!.revenue)} in ${fyLabel(first.fy)}, with ${result(first.figures!.profit)}.`,
-      summary: 'Only one year of accounts can be used, so there is nothing to compare it with.',
-    }
-  }
-  const signed = years.filter((y) => signOf(y) !== null)
-  const losses = signed.filter((y) => signOf(y)! < 0)
-  const gains = signed.filter((y) => signOf(y)! > 0).length
-  const lossNames = losses.length > 4 ? `${losses.length} years` : list(losses.map((y) => fyLabel(y.fy)))
-  const summary = !losses.length
-    ? `Its accounts show no loss in any of the ${signed.length} years on file.`
-    : `Its accounts show a loss in ${lossNames}${gains ? `, and a profit in ${losses.length > 4 ? '' : 'the other '}${count(gains, 'year')}` : ''}.`
-  return {
-    headline: `Sales went from ${money(first.figures!.revenue)} in ${fyLabel(first.fy)} to ${money(last.figures!.revenue)} in ${fyLabel(last.fy)}.`,
-    summary,
-  }
+/** What the front of the story says. It only names the years, and leaves the numbers to the stops. */
+function writeIntro(years: Year[]) {
+  const [first, last] = [years[0], years.at(-1)]
+  if (!first || !last) return 'These are its filings.'
+  if (first === last) return `These are its filings from ${fyLabel(first.fy)}.`
+  return `This is its journey over the years, from ${fyLabel(first.fy)} to ${fyLabel(last.fy)}.`
 }
 
 const costs = (f: Figures) => f.revenue - f.profit

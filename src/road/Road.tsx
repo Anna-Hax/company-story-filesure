@@ -8,7 +8,6 @@ import { planRoad, type Scene, type Stop } from './plan'
 import { Picture } from './Scenes'
 import { DARK, LIGHT, paintRoad } from './paint'
 import { shapeRoad, xAt, type Knot } from './shape'
-import { Stream } from './Stream'
 
 const YEARS = 12
 const EVENTS = 4
@@ -57,7 +56,7 @@ function Note({ issue, story, onOpen }: { issue: Issue; story: Story; onOpen: (f
   )
 }
 
-function StopText({ stop, story, onOpen }: { stop: Stop; story: Story; onOpen: (f: Filing) => void }) {
+function StopText({ stop, story, explain, onOpen }: { stop: Stop; story: Story; explain: boolean; onOpen: (f: Filing) => void }) {
   const [all, setAll] = useState(false)
   const events = all ? stop.events : stop.events.slice(0, EVENTS)
   return (
@@ -105,6 +104,15 @@ function StopText({ stop, story, onOpen }: { stop: Stop; story: Story; onOpen: (
       {stop.issues.slice(0, 3).map((i) => <Note key={i.key} issue={i} story={story} onOpen={onOpen} />)}
       {stop.issues.length > 3 && (
         <details><summary>Show {stop.issues.length - 3} more to check</summary>{stop.issues.slice(3).map((i) => <Note key={i.key} issue={i} story={story} onOpen={onOpen} />)}</details>
+      )}
+      {/* The path is explained once, at the first stop where it has a width */}
+      {explain && (
+        <p className="how mono">
+          <span>The path is as wide as sales</span>
+          <span className="up">Profit</span>
+          <span className="down">Loss</span>
+          <span className="warn">Unclear</span>
+        </p>
       )}
     </div>
   )
@@ -252,11 +260,11 @@ export function Road({ story, onOpen, check, questions, children }: {
   const menu = story.years.slice(plan.earlier).slice(-YEARS)
   const band = (i: number) => (i % 2 ? 'dark' : 'light')
   const n = plan.stops.length
+  const firstFigures = plan.stops.find((s) => s.figures.length > 0)
   const asks = story.questions.length > 0
 
   return (
     <>
-      {menu.some((y) => y.accounts.length) && <Stream years={menu} most={plan.most} />}
       {menu.length > 0 && <YearMenu years={menu} at={at} />}
       <div className="road" ref={box}>
         <canvas ref={canvas} aria-hidden="true" />
@@ -266,7 +274,7 @@ export function Road({ story, onOpen, check, questions, children }: {
         {plan.stops.map((s, i) => (
           <section key={s.id} id={s.id} className={`stop ${band(i)}`} data-at={s.year!.fy}>
             <Stage scene={s.scene} />
-            <StopText stop={s} story={story} onOpen={onOpen} />
+            <StopText stop={s} story={story} explain={s === firstFigures} onOpen={onOpen} />
           </section>
         ))}
         <section id="check" className={`stop ${band(n)}`} data-at="check">

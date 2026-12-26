@@ -94,8 +94,7 @@ export interface Story {
   years: Year[]
   undated: Filing[]
   issues: Issue[]
-  headline: string
-  summary: string
+  intro: string
   latest: Year | null
   findings: Finding[]
   questions: Question[]
