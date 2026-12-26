@@ -51,8 +51,11 @@ npm test
 
 ## AI chats
 
-All AI chats for this project are in [`ai-chats`](ai-chats). The `.md` files are easy to read. The `raw` folder has the full session files.
+All AI chats for this project are in [`ai-chats`](ai-chats).
 
-Only my email address was removed from these chats.
+- The `.md` files have every message I wrote and every reply, word for word. Tool calls are left out so the chat is easy to read.
+- The `raw` folder has the full sessions, with every tool call and its result. Only the picture data of screenshots is left out, because it made the file too big for GitHub.
+
+My email address was removed from both. No message was changed or taken out.
 
 To export them again, run `node scripts/export-chats.mjs`.
