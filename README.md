@@ -4,7 +4,9 @@ A page that turns one made-up company's filings into a story a business owner ca
 
 ## How it works
 
-The page reads `filings.json` in the browser. There is no server and nothing is uploaded.
+The page reads `filings.json`, or a file you give it, in the browser. There is no server and nothing is uploaded.
+
+The page opens with a film of about 15 seconds, then asks for a file or the sample, then shows the chosen company's own building for 5 seconds. All of this is in `src/intro` and each part has a Skip button. The film plays once in a visit. A device that asks for less motion goes straight to the choice.
 
 1. `src/lib/clean.ts` holds every cleaning rule, and `src/lib/read.ts` applies them to each filing. It explains in plain words when a file cannot be read.
 2. `src/lib/story.ts` removes repeats, uses revised accounts, finds problems and writes the text.
@@ -34,6 +36,10 @@ The sample and any other file go through the same rules. A rule may change how a
 | Revised accounts | a note that says only `Revised` | `Not revised`, `To be revised` |
 
 The page writes money as full rupees below one lakh, then lakh, then crore, with at most two decimals. Dates look like 29 Oct 2019 and years like 2018-19.
+
+## Files to try
+
+The `samples` folder has made-up companies that each show a different result: steady growth, falling sales, messy typing, many problems, no accounts, 45 years with a very long name, a cut-off file, an empty list, and field names the page does not know yet.
 
 ## Run it
 
