@@ -1,0 +1,91 @@
+{
+ "Note": "This company and every figure are made up.",
+ "Company": "SAHYADRI TEXTILES PVT. LTD.",
+ "Filings": [
+  {
+   "ID": "M1",
+   "Form": "INCORPORATION",
+   "Filed": "14 March 2017",
+   "Financial Year": "N/A",
+   "Directors": [
+    "SUNITA PATIL",
+    "mahesh iyer"
+   ],
+   "Capital INR": "₹2,00,000"
+  },
+  {
+   "ID": "M2",
+   "Form": "accounts",
+   "Filed": "30/10/2018",
+   "Financial Year": "FY 2017-18",
+   "Unit": "Rs. in Lacs",
+   "Revenue": "64.5",
+   "Profit": "(5.2)"
+  },
+  {
+   "ID": "M3",
+   "Form": "Accounts",
+   "Filed": "29-Oct-2019",
+   "Financial Year": "2018-2019",
+   "Unit": "INR",
+   "Revenue": "1,12,40,000",
+   "Profit": "3,80,000/-"
+  },
+  {
+   "ID": "M4",
+   "Form": "annual_return",
+   "Filed": "2019/11/27",
+   "Financial Year": "2018/19",
+   "Shareholders": "3"
+  },
+  {
+   "ID": "M5",
+   "Form": "Accounts",
+   "Filed": "October 28, 2020",
+   "Financial Year": "2019-20",
+   "Unit": "Cr.",
+   "Revenue": "1.86",
+   "Profit": "0.14"
+  },
+  {
+   "ID": "M6",
+   "Form": "ACCOUNTS",
+   "Filed": "27th October 2021",
+   "Financial Year": "F.Y. 2020-21",
+   "Unit": "in Lakhs",
+   "Revenue": "₹ 143.2",
+   "Profit": "Nil"
+  },
+  {
+   "ID": "M7",
+   "Form": "Loan Registered",
+   "Filed": "5 Jul 2021",
+   "Lender": "SAMPLE BANK LTD",
+   "Amount INR": "40 lakh"
+  },
+  {
+   "ID": "M8",
+   "Form": "Director-Left",
+   "Filed": "16.08.2021",
+   "Name": "Mr. Mahesh Iyer"
+  },
+  {
+   "ID": "M9",
+   "Form": "Accounts",
+   "Filed": "2022-10-26",
+   "Financial Year": "2021-22",
+   "Unit": "lakhs",
+   "Revenue": "231.0",
+   "Profit": "16.4"
+  },
+  {
+   "ID": "M10",
+   "Form": "Accounts",
+   "Filed": "2023-10-25",
+   "Financial Year": "2022-23",
+   "Unit": "lakhs",
+   "Revenue": "287.6",
+   "Profit": "22.9"
+  }
+ ]
+}

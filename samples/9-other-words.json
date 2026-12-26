@@ -1,0 +1,33 @@
+{
+ "note": "This company and every figure are made up.",
+ "company": "Coastal Ice Cream Private Limited",
+ "filings": [
+  {
+   "id": "W2021",
+   "form": "Financial statements",
+   "filed": "2022-10-20",
+   "financial_year": "2021-22",
+   "unit": "lakhs",
+   "turnover": 55,
+   "net_profit": 3
+  },
+  {
+   "id": "W2022",
+   "form": "Financial statements",
+   "filed": "2023-10-20",
+   "financial_year": "2022-23",
+   "unit": "lakhs",
+   "turnover": 68,
+   "net_profit": 4.4
+  },
+  {
+   "id": "W2023",
+   "form": "Financial statements",
+   "filed": "2024-10-20",
+   "financial_year": "2023-24",
+   "unit": "lakhs",
+   "turnover": 90,
+   "net_profit": 7
+  }
+ ]
+}

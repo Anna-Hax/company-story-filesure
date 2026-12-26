@@ -1,0 +1,16 @@
+{
+ "company": "Half File Private Limited",
+ "filings": [
+  {
+   "id": "C1",
+   "form": "Accounts",
+   "filed": "2023-10-26",
+   "financial_year": "2022-23",
+   "unit": "lakhs",
+   "revenue": 40,
+   "profit": 2
+  },
+  {
+   "id": "C2",
+   "form": "Accounts",
+   "filed": "2024-10-27"

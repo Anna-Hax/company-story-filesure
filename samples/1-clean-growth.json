@@ -1,0 +1,153 @@
+{
+ "note": "This company and every figure are made up.",
+ "company": "Nilgiri Spice Works Private Limited",
+ "filings": [
+  {
+   "id": "G1",
+   "form": "Incorporation",
+   "filed": "2018-05-14",
+   "financial_year": null,
+   "directors": [
+    "Kavya Nair",
+    "Rohan Mehta"
+   ],
+   "capital_inr": 500000
+  },
+  {
+   "id": "G10",
+   "form": "Accounts",
+   "filed": "2019-10-22",
+   "financial_year": "2018-19",
+   "unit": "lakhs",
+   "revenue": 42,
+   "profit": 1.5
+  },
+  {
+   "id": "G11",
+   "form": "Annual return",
+   "filed": "2019-11-20",
+   "financial_year": "2018-19",
+   "shareholders": 2
+  },
+  {
+   "id": "G12",
+   "form": "Accounts",
+   "filed": "2020-10-23",
+   "financial_year": "2019-20",
+   "unit": "lakhs",
+   "revenue": 71.5,
+   "profit": 4.2
+  },
+  {
+   "id": "G13",
+   "form": "Annual return",
+   "filed": "2020-11-21",
+   "financial_year": "2019-20",
+   "shareholders": 2
+  },
+  {
+   "id": "G41",
+   "form": "Loan registered",
+   "filed": "2021-07-19",
+   "financial_year": null,
+   "lender": "Sample Bank",
+   "amount_inr": 5000000
+  },
+  {
+   "id": "G14",
+   "form": "Accounts",
+   "filed": "2021-10-24",
+   "financial_year": "2020-21",
+   "unit": "lakhs",
+   "revenue": 96,
+   "profit": 7.1
+  },
+  {
+   "id": "G15",
+   "form": "Annual return",
+   "filed": "2021-11-22",
+   "financial_year": "2020-21",
+   "shareholders": 2
+  },
+  {
+   "id": "G40",
+   "form": "Share allotment",
+   "filed": "2022-06-08",
+   "financial_year": null,
+   "shares": 8000,
+   "raised_inr": 6400000
+  },
+  {
+   "id": "G16",
+   "form": "Accounts",
+   "filed": "2022-10-25",
+   "financial_year": "2021-22",
+   "unit": "lakhs",
+   "revenue": 148,
+   "profit": 13.6
+  },
+  {
+   "id": "G17",
+   "form": "Annual return",
+   "filed": "2022-11-23",
+   "financial_year": "2021-22",
+   "shareholders": 2
+  },
+  {
+   "id": "G18",
+   "form": "Accounts",
+   "filed": "2023-10-26",
+   "financial_year": "2022-23",
+   "unit": "lakhs",
+   "revenue": 212,
+   "profit": 21.4
+  },
+  {
+   "id": "G19",
+   "form": "Annual return",
+   "filed": "2023-11-24",
+   "financial_year": "2022-23",
+   "shareholders": 4
+  },
+  {
+   "id": "G42",
+   "form": "Loan repaid",
+   "filed": "2024-08-02",
+   "financial_year": null,
+   "lender": "Sample Bank",
+   "amount_inr": 5000000
+  },
+  {
+   "id": "G20",
+   "form": "Accounts",
+   "filed": "2024-10-27",
+   "financial_year": "2023-24",
+   "unit": "lakhs",
+   "revenue": 305,
+   "profit": 34.8
+  },
+  {
+   "id": "G21",
+   "form": "Annual return",
+   "filed": "2024-11-25",
+   "financial_year": "2023-24",
+   "shareholders": 4
+  },
+  {
+   "id": "G22",
+   "form": "Accounts",
+   "filed": "2025-10-28",
+   "financial_year": "2024-25",
+   "unit": "lakhs",
+   "revenue": 418,
+   "profit": 52.3
+  },
+  {
+   "id": "G23",
+   "form": "Annual return",
+   "filed": "2025-11-26",
+   "financial_year": "2024-25",
+   "shareholders": 4
+  }
+ ]
+}

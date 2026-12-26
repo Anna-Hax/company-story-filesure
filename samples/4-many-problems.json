@@ -1,0 +1,135 @@
+{
+ "note": "This company and every figure are made up.",
+ "company": "Malwa Agro Foods Private Limited",
+ "filings": [
+  {
+   "id": "P1",
+   "form": "Incorporation",
+   "filed": "2016-06-20",
+   "financial_year": null,
+   "directors": [
+    "Harpreet Gill",
+    "Neha Verma"
+   ],
+   "capital_inr": 300000
+  },
+  {
+   "id": "P2",
+   "form": "Accounts",
+   "filed": "2017-10-20",
+   "financial_year": "2016-17",
+   "unit": "lakhs",
+   "revenue": 38,
+   "profit": 1.1
+  },
+  {
+   "id": "P3",
+   "form": "Accounts",
+   "filed": "2018-10-21",
+   "financial_year": "2017-18",
+   "unit": "lakhs",
+   "revenue": 57,
+   "profit": 3.4
+  },
+  {
+   "id": "P4",
+   "form": "Accounts",
+   "filed": "2019-10-22",
+   "financial_year": "2018-19",
+   "unit": "lakhs",
+   "revenue": 82,
+   "profit": 5.9
+  },
+  {
+   "id": "P5",
+   "form": "Accounts",
+   "filed": "2019-12-12",
+   "financial_year": "2018-19",
+   "unit": "lakhs",
+   "revenue": 79,
+   "profit": 4.1,
+   "note": "Not revised"
+  },
+  {
+   "id": "P6",
+   "form": "Accounts",
+   "filed": "2020-10-23",
+   "financial_year": "2019-20",
+   "unit": "lakhs",
+   "revenue": 1.05,
+   "profit": 0.08
+  },
+  {
+   "id": "P7",
+   "form": "Accounts",
+   "filed": "2021-10-24",
+   "financial_year": "2020-21",
+   "unit": "lakhs",
+   "revenue": 118,
+   "profit": 9.2
+  },
+  {
+   "id": "P8",
+   "form": "Accounts",
+   "filed": "2022-10-25",
+   "financial_year": "2021-22",
+   "unit": "lakhs",
+   "revenue": "1,5",
+   "profit": 12.0
+  },
+  {
+   "id": "P10",
+   "form": "Accounts",
+   "filed": "05/10/2023",
+   "financial_year": "2022-23",
+   "unit": "lakhs",
+   "revenue": 164,
+   "profit": 14.1
+  },
+  {
+   "id": "P11",
+   "form": "Accounts",
+   "filed": "2024-10-27",
+   "financial_year": "2023-24",
+   "unit": "lakhs",
+   "revenue": 190,
+   "profit": 17.5
+  },
+  {
+   "id": "P11",
+   "form": "Annual return",
+   "filed": "2024-11-25",
+   "financial_year": "2023-24",
+   "shareholders": 3
+  },
+  {
+   "id": "P12",
+   "form": "Loan repaid",
+   "filed": "2021-02-10",
+   "financial_year": null,
+   "lender": "Sample Bank",
+   "amount_inr": 7500000
+  },
+  {
+   "id": "P13",
+   "form": "Loan registered",
+   "filed": "2022-04-22",
+   "financial_year": null,
+   "lender": "Sample Finance",
+   "amount_inr": "ten lakh"
+  },
+  {
+   "id": "P14",
+   "form": "Director left",
+   "filed": "2020-09-01",
+   "financial_year": null,
+   "name": "Vikram Sethi"
+  },
+  {
+   "id": "P15",
+   "form": "Change of address",
+   "filed": "2022-08-15",
+   "financial_year": null
+  }
+ ]
+}

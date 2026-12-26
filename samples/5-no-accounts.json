@@ -1,0 +1,32 @@
+{
+ "note": "This company and every figure are made up.",
+ "company": "Bluebell Studio LLP",
+ "filings": [
+  {
+   "id": "N1",
+   "form": "Incorporation",
+   "filed": "2024-04-18",
+   "financial_year": null,
+   "directors": [
+    "Tara D'Souza",
+    "Aman Gupta"
+   ],
+   "capital_inr": 200000
+  },
+  {
+   "id": "N2",
+   "form": "Director joined",
+   "filed": "2024-09-06",
+   "financial_year": null,
+   "name": "Ritu Bansal"
+  },
+  {
+   "id": "N3",
+   "form": "Loan registered",
+   "filed": "2025-01-13",
+   "financial_year": null,
+   "lender": "Sample Bank",
+   "amount_inr": 1500000
+  }
+ ]
+}

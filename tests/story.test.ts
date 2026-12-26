@@ -80,7 +80,7 @@ describe('other files', () => {
     const s = company(null, 5, 'x', [], {}, { form: 'Accounts' }, { form: 'Loan repaid' }, { form: 'Director left', filed: '2020-13-45' })
     expect(s.filings).toHaveLength(8)
     expect(s.latest).toBeNull()
-    expect(s.headline).toContain('no accounts')
+    expect(s.intro).toBe('These are its filings.')
   })
   it('finds a wrong unit in another company', () => {
     const s = company(accounts('2020-21', 3, 0.2, 'crores'), accounts('2021-22', 410, 30, 'crores'), accounts('2022-23', 520, 40))
@@ -172,7 +172,8 @@ describe('cleaning rules', () => {
   it('tells the same story when the same file is typed differently', () => {
     const other = load(retyped)
     expect(other.company).toBe(story.company)
-    expect([other.headline, other.summary]).toEqual([story.headline, story.summary])
+    expect(other.intro).toBe('This is its journey over the years, from 2016-17 to 2024-25.')
+    expect(other.intro).toBe(story.intro)
     expect(other.years.map((y) => [y.fy, y.state, y.figures, y.heading, y.body])).toEqual(story.years.map((y) => [y.fy, y.state, y.figures, y.heading, y.body]))
     expect(other.findings.map((f) => f.text)).toEqual(story.findings.map((f) => f.text))
     expect(other.questions).toEqual(story.questions)
@@ -216,4 +217,18 @@ describe('cleaning rules', () => {
   it('does not pick between two fields with the same name', () => {
     expect(company(accounts('2020-21', 10, 1, 'lakhs', { Revenue: 12 })).years[0]!.state).toBe('unclear')
   })
+})
+
+describe('the files in samples', () => {
+  const read = (name: string) => parse(readFileSync(`samples/${name}.json`, 'utf8'))
+  it.each([
+    ['1-clean-growth', 7, 0], ['2-falling-sales', 7, 2], ['3-messy-typing', 6, 2], ['4-many-problems', 5, 10], ['5-no-accounts', 0, 0], ['6-very-long', 45, 0], ['9-other-words', 0, 1],
+  ])('%s has %d usable years and %d unclear things', (name, usable, unclear) => {
+    const p = read(name)
+    if (!p.ok) throw new Error(p.title)
+    const s = buildStory(p)
+    expect(s.years.filter((y) => y.figures)).toHaveLength(usable)
+    expect(s.issues.filter((i) => i.level === 'unclear')).toHaveLength(unclear)
+  })
+  it.each(['7-cut-off', '8-no-filings'])('%s is explained and not opened', (name) => expect(read(name).ok).toBe(false))
 })
