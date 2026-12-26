@@ -105,14 +105,17 @@ function StopText({ stop, story, explain, onOpen }: { stop: Stop; story: Story; 
       {stop.issues.length > 3 && (
         <details><summary>Show {stop.issues.length - 3} more to check</summary>{stop.issues.slice(3).map((i) => <Note key={i.key} issue={i} story={story} onOpen={onOpen} />)}</details>
       )}
-      {/* The path is explained once, at the first stop where it has a width */}
+      {/* Costs and the path are explained once, at the first stop that has them */}
       {explain && (
-        <p className="how mono">
-          <span>The path is as wide as sales</span>
-          <span className="up">Profit</span>
-          <span className="down">Loss</span>
-          <span className="warn">Unclear</span>
-        </p>
+        <div className="how">
+          <p>Costs here means sales less profit. The file does not give costs.</p>
+          <p className="mono">
+            <span>The path is as wide as sales</span>
+            <span className="up">Profit</span>
+            <span className="down">Loss</span>
+            <span className="warn">Unclear</span>
+          </p>
+        </div>
       )}
     </div>
   )

@@ -79,7 +79,8 @@ h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
 .check { margin-top: 14px; }
 .check.has-unclear { color: var(--warn); }
 .check a { white-space: nowrap; }
-.how { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--dim); color: var(--soft); display: flex; flex-wrap: wrap; gap: 4px 26px; font-size: 0.82rem; }
+.how { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--dim); color: var(--soft); font-size: 0.95rem; display: grid; gap: 8px; }
+.how .mono { display: flex; flex-wrap: wrap; gap: 4px 26px; font-size: 0.82rem; }
 .how span + span::before { content: ''; display: inline-block; width: 18px; height: 7px; margin-right: 8px; background: currentColor; vertical-align: 1px; }
 .how .warn::before { background: none !important; border-block: 1.5px dashed; height: 9px !important; }
 
@@ -264,7 +265,7 @@ dialog h2 { font-size: 2rem; }
   .hero::before { mask-image: linear-gradient(#000, transparent 50%); opacity: 0.3; }
   .figures { margin-top: 26px; }
   .figures dd { font-size: 1.5rem; }
-  .how { gap: 4px 18px; font-size: 0.76rem; }
+  .how .mono { gap: 4px 18px; font-size: 0.76rem; }
   .menu b { display: none; }
   .menu a { font-size: min(0.88rem, calc(100vw / var(--n) / 3.2)); letter-spacing: -0.02em; }
   .stop, #check, #ask { display: block; min-height: 0; padding: 46px 20px 44px; }
